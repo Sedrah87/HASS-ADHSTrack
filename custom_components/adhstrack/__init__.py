@@ -182,7 +182,7 @@ async def _webhook_handler(hass: HomeAssistant, webhook_id: str, request: web.Re
             antwort = daten.verarbeite_sync(nachricht)
             # Listen-Abgleich danach: Bestätigungen sind verarbeitet, neue Befehle kommen in dieselbe Antwort.
             antwort.update(await daten.listen.verarbeiten(nachricht))
-            antwort["befehle"] = list(daten.warteschlange)
+            antwort["befehle"] = daten.zustellbare_befehle(nachricht.get("faehigkeiten"))
             return web.json_response(antwort)
         case "training":
             daten.verarbeite_training(nachricht)

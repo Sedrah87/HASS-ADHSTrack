@@ -24,6 +24,7 @@ from .const import (
     EVENT_ERINNERUNG,
     EVENT_TRAINING,
     EVENT_ZONE,
+    FAEHIGKEIT_OHNE_LISTE,
     SPEICHER_VERSION,
     TRAINING_TIMEOUT_SEKUNDEN,
 )
@@ -170,7 +171,7 @@ class AdhsDaten:
         self._erinnerungen_planen()
         self._speichern()
         self._benachrichtigen()
-        return {"befehle": list(self.warteschlange)}
+        return {"befehle": self.zustellbare_befehle(daten.get("faehigkeiten"))}
 
     @callback
     def verarbeite_training(self, daten: dict[str, Any]) -> None:
@@ -438,6 +439,15 @@ class AdhsDaten:
         self._speichern()
         self._benachrichtigen()
         return aufgabe_id
+
+    def zustellbare_befehle(self, faehigkeiten: Any) -> list[dict[str, Any]]:
+        """Befehle für diese App-Version. Neue Aufgaben ohne Liste nur an Apps mit `aufgabe_ohne_liste` – eine
+        ältere App würde sie als unvollständig verwerfen und trotzdem bestätigen. Sie warten sonst (mit „⏳“)."""
+        kann_ohne_liste = isinstance(faehigkeiten, list) and FAEHIGKEIT_OHNE_LISTE in faehigkeiten
+        return [
+            b for b in self.warteschlange
+            if kann_ohne_liste or not str(b.get("schluessel", "")).startswith("neu|")
+        ]
 
     def neue_aufgaben(self) -> list[dict[str, Any]]:
         """In HA angelegte Aufgaben, die die App noch nicht meldet – wie `ohne_datum`, mit `wartet`."""

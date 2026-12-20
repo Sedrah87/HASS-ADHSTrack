@@ -2,6 +2,11 @@
 
 Alle sichtbaren Änderungen an der Integration „ADHS Track“. Die Version steht in Home Assistant bzw. im Marketplace/HACS; die Release-Notizen auf GitHub werden aus dieser Datei erzeugt.
 
+## [0.10.1] – 2026-12-20
+
+### Behoben
+- **Neue Aufgaben gingen mit älteren App-Versionen verloren:** Eine App ohne Unterstützung für neue Einträge hat sie verworfen, und sie verschwanden aus der Liste. Jetzt warten neue Einträge mit „⏳“, bis eine App abgleicht, die sie übernehmen kann.
+
 ## [0.10.0] – 2026-12-20
 
 ### Neu
@@ -10,7 +15,7 @@ Alle sichtbaren Änderungen an der Integration „ADHS Track“. Die Version ste
 ### Sicherheit beim Abgleich
 - Jede neue Aufgabe bekommt in Home Assistant einmal eine feste ID. Wird der Auftrag erneut zugestellt oder von mehreren Geräten übernommen, entsteht trotzdem nur eine Aufgabe.
 
-Benötigt eine aktuelle Version der App; ältere Versionen übernehmen neue Einträge nicht.
+Benötigt eine aktuelle Version der App.
 
 ## [0.9.0] – 2026-11-23
 

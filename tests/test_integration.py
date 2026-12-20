@@ -183,19 +183,26 @@ async def test_aufgabe_in_ha_anlegen(hass: HomeAssistant, eintrag, hass_client_n
     assert neu["summary"] == "Milch kaufen" and "⏳" in neu["description"]
     assert hass.states.get(todo_id).state == "1"
 
+    # Ältere App ohne Fähigkeit: Befehl wird zurückgehalten (sie würde ihn verwerfen), Eintrag bleibt sichtbar
     antwort = await sende(hass_client_no_auth, sync(aufgaben=[], ohne_datum=[]))
+    assert antwort["befehle"] == []
+    await hass.async_block_till_done()
+    assert hass.states.get(todo_id).state == "1"
+
+    antwort = await sende(hass_client_no_auth, sync(aufgaben=[], ohne_datum=[], faehigkeiten=["aufgabe_ohne_liste"]))
     [befehl] = antwort["befehle"]
     assert befehl["art"] == "aufgabe_anlegen" and befehl["titel"] == "Milch kaufen" and "liste_id" not in befehl
     aid = befehl["aufgabe_id"]
     assert aid == aid.upper() and neu["uid"] == f"{aid}|{heute}"
 
     # Antwort verloren: derselbe Befehl mit derselben Aufgaben-ID kommt erneut (kein Doppel in der App)
-    antwort = await sende(hass_client_no_auth, sync(aufgaben=[], ohne_datum=[]))
+    antwort = await sende(hass_client_no_auth, sync(aufgaben=[], ohne_datum=[], faehigkeiten=["aufgabe_ohne_liste"]))
     assert antwort["befehle"] == [befehl]
 
     # App hat angelegt und bestätigt → Eintrag aus dem App-Stand, kein Doppel in HA
     ohne = {"uid": f"{aid}|{heute}", "id": aid, "datum": heute, "titel": "Milch kaufen", "erledigt": False}
-    antwort = await sende(hass_client_no_auth, sync(aufgaben=[], ohne_datum=[ohne], bestaetigt=[befehl["id"]]))
+    antwort = await sende(hass_client_no_auth, sync(aufgaben=[], ohne_datum=[ohne], bestaetigt=[befehl["id"]],
+                                                    faehigkeiten=["aufgabe_ohne_liste"]))
     assert antwort["befehle"] == []
     await hass.async_block_till_done()
     antwort = await hass.services.async_call(

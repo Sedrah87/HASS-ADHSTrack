@@ -34,6 +34,8 @@ BEFEHL_EINNAHME: Final = "einnahme"
 BEFEHL_LISTE_ANLEGEN: Final = "aufgabe_anlegen"
 BEFEHL_LISTE_AENDERN: Final = "aufgabe_aendern"
 BEFEHL_LISTE_LOESCHEN: Final = "aufgabe_loeschen"
+# Fähigkeiten der App (Feld `faehigkeiten` in `sync`): neuere Befehle nur an Apps, die sie verstehen.
+FAEHIGKEIT_OHNE_LISTE: Final = "aufgabe_ohne_liste"
 
 # Frontend (Dashboard-Karten)
 FRONTEND_URL: Final = "/adhstrack_static"
