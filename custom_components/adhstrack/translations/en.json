@@ -182,6 +182,12 @@
     "nicht_eingerichtet": {
       "message": "ADHS Track is not set up."
     },
+    "titel_fehlt": {
+      "message": "A title is required."
+    },
+    "nur_titel": {
+      "message": "Only a title can be set here; due date and notes are edited in the app."
+    },
     "nur_status": {
       "message": "Title, due date and notes are edited in the app; only checking off is possible here."
     }

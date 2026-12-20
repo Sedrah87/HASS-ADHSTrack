@@ -182,6 +182,12 @@
     "nicht_eingerichtet": {
       "message": "ADHS Track ist nicht eingerichtet."
     },
+    "titel_fehlt": {
+      "message": "Bitte einen Titel angeben."
+    },
+    "nur_titel": {
+      "message": "Hier nur einen Titel angeben; Termin und Notiz werden in der App gesetzt."
+    },
     "nur_status": {
       "message": "Titel, Termin und Notiz werden in der App geändert; hier nur abhaken."
     }

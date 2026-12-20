@@ -6,7 +6,7 @@ Verbindet die iOS-App **ADHS Track** mit Home Assistant. Du brauchst weder Nabu 
 
 - **Körperwerte** als Sensoren mit Verlauf: Recovery, Schlaf (% und Dauer), Strain, Ruhepuls, HRV, Atemfrequenz und letzte Herzfrequenz.
 - **Körper-Journal**: Koffein, Alkohol, Flüssigkeit, Stimmung und Energie, dazu Koffein in mg und der geschätzte Koffein-Spiegel.
-- **Aufgaben** als To-do-Liste, in HA abhakbar. Die App übernimmt den Haken beim nächsten Abgleich; HA zeigt ihn erst, wenn das iPhone ihn bestätigt hat.
+- **Aufgaben** als To-do-Liste, in HA abhakbar. Die App übernimmt den Haken beim nächsten Abgleich; HA zeigt ihn erst, wenn das iPhone ihn bestätigt hat. Neue Einträge werden in der App zu Aufgaben ohne Datum (bis zur Übernahme mit „⏳“).
 - **Kalender** mit Aufgaben, Terminen aus den iOS-Kalendern der App und geplanten Einnahmen für heute bis +6 Tage – alles in einem Kalender.
 - **Medikamente**: Ereignisse zur Erinnerungszeit (nur wenn noch nicht eingenommen) und bei jeder Einnahme. Einnahmen lassen sich auch aus HA erfassen, z. B. per NFC-Tag.
 - **Training live**: Puls, Trainingszone und Tempohinweis während Rudern oder Yoga, plus ein Ereignis bei Zonenwechsel.

@@ -18,6 +18,7 @@ from homeassistant.util import dt as dt_util
 from .const import (
     BEFEHL_AUFGABE,
     BEFEHL_EINNAHME,
+    BEFEHL_LISTE_ANLEGEN,
     DOMAIN,
     EVENT_EINGENOMMEN,
     EVENT_ERINNERUNG,
@@ -415,6 +416,42 @@ class AdhsDaten:
         self._speichern()
         self._benachrichtigen()
         return True
+
+    @callback
+    def aufgabe_anlegen(self, titel: str) -> str:
+        """Neue Aufgabe ohne Datum aus der Liste „Aufgaben“. Die UUID vergibt HA hier einmal fest: ein erneut
+        zugestellter oder auf zwei Geräten angewendeter Befehl führt in der App zur selben Aufgabe (Kopien mit
+        gleicher ID führt die App beim CloudKit-Abgleich zusammen)."""
+        aufgabe_id = str(uuid.uuid4()).upper()
+        self.warteschlange.append(
+            {
+                "id": uuid.uuid4().hex,
+                "art": BEFEHL_LISTE_ANLEGEN,
+                "schluessel": f"neu|{aufgabe_id}",
+                "aufgabe_id": aufgabe_id,
+                "titel": titel,
+                "erledigt": False,
+                "felder": ["titel", "erledigt"],
+                "geaendert_am": dt_util.utcnow().replace(microsecond=0).isoformat().replace("+00:00", "Z"),
+            }
+        )
+        self._speichern()
+        self._benachrichtigen()
+        return aufgabe_id
+
+    def neue_aufgaben(self) -> list[dict[str, Any]]:
+        """In HA angelegte Aufgaben, die die App noch nicht meldet – wie `ohne_datum`, mit `wartet`."""
+        bekannt = {a.get("id") for a in [*(self.stand.get("ohne_datum") or []), *(self.stand.get("aufgaben") or [])]}
+        heute = self.heute()
+        return [
+            self._gefaerbt("aufgaben", {
+                "uid": f"{b['aufgabe_id']}|{heute}", "id": b["aufgabe_id"], "datum": heute,
+                "titel": b.get("titel") or "", "erledigt": False, "wartet": False,
+            })
+            for b in self.warteschlange
+            if b["art"] == BEFEHL_LISTE_ANLEGEN and str(b.get("schluessel", "")).startswith("neu|")
+            and b.get("aufgabe_id") not in bekannt
+        ]
 
     @callback
     def befehl_einreihen(self, art: str, schluessel: str, **felder: Any) -> None:

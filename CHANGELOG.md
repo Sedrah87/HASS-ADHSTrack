@@ -2,6 +2,16 @@
 
 Alle sichtbaren Änderungen an der Integration „ADHS Track“. Die Version steht in Home Assistant bzw. im Marketplace/HACS; die Release-Notizen auf GitHub werden aus dieser Datei erzeugt.
 
+## [0.10.0] – 2026-12-20
+
+### Neu
+- **Aufgaben in Home Assistant anlegen:** In der To-do-Liste „Aufgaben“ lassen sich jetzt neue Einträge hinzufügen. Sie landen in der App als Aufgabe ohne Datum und stehen bis zur Übernahme durch das iPhone mit „⏳“ in der Liste.
+
+### Sicherheit beim Abgleich
+- Jede neue Aufgabe bekommt in Home Assistant einmal eine feste ID. Wird der Auftrag erneut zugestellt oder von mehreren Geräten übernommen, entsteht trotzdem nur eine Aufgabe.
+
+Benötigt eine aktuelle Version der App; ältere Versionen übernehmen neue Einträge nicht.
+
 ## [0.9.0] – 2026-11-23
 
 ### Neu

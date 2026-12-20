@@ -166,6 +166,45 @@ async def test_aufgabe_abhaken_und_bestaetigen(hass: HomeAssistant, eintrag, has
     assert "wartet" not in hass.states.get(agenda.entity_id).attributes["aufgaben"][0]
 
 
+async def test_aufgabe_in_ha_anlegen(hass: HomeAssistant, eintrag, hass_client_no_auth) -> None:
+    heute = dt_util.now().date().isoformat()
+    await sende(hass_client_no_auth, sync(aufgaben=[], ohne_datum=[]))
+    await hass.async_block_till_done()
+    todo_id = next(s.entity_id for s in hass.states.async_all("todo"))
+    assert hass.states.get(todo_id).state == "0"
+
+    await hass.services.async_call("todo", "add_item", {"item": "  Milch kaufen "}, target={"entity_id": todo_id}, blocking=True)
+    await hass.async_block_till_done()
+    # Bis zur Bestätigung mit Hinweis in der Liste
+    antwort = await hass.services.async_call(
+        "todo", "get_items", {}, target={"entity_id": todo_id}, blocking=True, return_response=True
+    )
+    [neu] = antwort[todo_id]["items"]
+    assert neu["summary"] == "Milch kaufen" and "⏳" in neu["description"]
+    assert hass.states.get(todo_id).state == "1"
+
+    antwort = await sende(hass_client_no_auth, sync(aufgaben=[], ohne_datum=[]))
+    [befehl] = antwort["befehle"]
+    assert befehl["art"] == "aufgabe_anlegen" and befehl["titel"] == "Milch kaufen" and "liste_id" not in befehl
+    aid = befehl["aufgabe_id"]
+    assert aid == aid.upper() and neu["uid"] == f"{aid}|{heute}"
+
+    # Antwort verloren: derselbe Befehl mit derselben Aufgaben-ID kommt erneut (kein Doppel in der App)
+    antwort = await sende(hass_client_no_auth, sync(aufgaben=[], ohne_datum=[]))
+    assert antwort["befehle"] == [befehl]
+
+    # App hat angelegt und bestätigt → Eintrag aus dem App-Stand, kein Doppel in HA
+    ohne = {"uid": f"{aid}|{heute}", "id": aid, "datum": heute, "titel": "Milch kaufen", "erledigt": False}
+    antwort = await sende(hass_client_no_auth, sync(aufgaben=[], ohne_datum=[ohne], bestaetigt=[befehl["id"]]))
+    assert antwort["befehle"] == []
+    await hass.async_block_till_done()
+    antwort = await hass.services.async_call(
+        "todo", "get_items", {}, target={"entity_id": todo_id}, blocking=True, return_response=True
+    )
+    [eintrag_neu] = antwort[todo_id]["items"]
+    assert eintrag_neu["uid"] == f"{aid}|{heute}" and not eintrag_neu.get("description")
+
+
 async def test_kalendertermine_im_kalender_und_agenda(hass: HomeAssistant, eintrag, hass_client_no_auth) -> None:
     heute = dt_util.now().date()
     start = dt_util.start_of_local_day() + timedelta(hours=14)

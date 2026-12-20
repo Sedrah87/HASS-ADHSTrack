@@ -1,4 +1,5 @@
-"""To-do-Liste: heutige, überfällige und Aufgaben ohne Datum, abhakbar. Der Status ändert sich erst, wenn das iPhone die Änderung bestätigt hat."""
+"""To-do-Liste: heutige, überfällige und Aufgaben ohne Datum, abhakbar; neue Einträge werden Aufgaben ohne Datum.
+Status und neue Einträge gelten erst, wenn das iPhone die Änderung bestätigt hat."""
 
 from __future__ import annotations
 
@@ -31,8 +32,8 @@ def _beschreibung(aufgabe: dict) -> str | None:
 
 
 class AdhsAufgabenListe(AdhsEntity, TodoListEntity):
-    # Nur der Status ist änderbar; Titel, Termin und Notiz pflegt die App.
-    _attr_supported_features = TodoListEntityFeature.UPDATE_TODO_ITEM
+    # Anlegen (nur Titel → Aufgabe ohne Datum) und Abhaken; Titel, Termin und Notiz pflegt die App.
+    _attr_supported_features = TodoListEntityFeature.CREATE_TODO_ITEM | TodoListEntityFeature.UPDATE_TODO_ITEM
 
     def __init__(self, daten: AdhsDaten) -> None:
         super().__init__(daten, "aufgaben")
@@ -57,8 +58,8 @@ class AdhsAufgabenListe(AdhsEntity, TodoListEntity):
                     description=_beschreibung(a),
                 )
             )
-        # Aufgaben ohne Datum am Ende, ohne Fälligkeit.
-        for a in self.daten.ohne_datum():
+        # Aufgaben ohne Datum am Ende, ohne Fälligkeit; in HA angelegte bis zur Bestätigung mit Hinweis.
+        for a in [*self.daten.ohne_datum(), *self.daten.neue_aufgaben()]:
             eintraege.append(
                 TodoItem(
                     uid=a["uid"],
@@ -68,6 +69,14 @@ class AdhsAufgabenListe(AdhsEntity, TodoListEntity):
                 )
             )
         return eintraege
+
+    async def async_create_todo_item(self, item: TodoItem) -> None:
+        titel = (item.summary or "").strip()
+        if not titel:
+            raise ServiceValidationError(translation_domain=DOMAIN, translation_key="titel_fehlt")
+        if item.due is not None or item.description:
+            raise ServiceValidationError(translation_domain=DOMAIN, translation_key="nur_titel")
+        self.daten.aufgabe_anlegen(titel)
 
     async def async_update_todo_item(self, item: TodoItem) -> None:
         aktuell = self.daten.aufgabe(item.uid or "")
